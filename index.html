@@ -88,6 +88,7 @@
   @keyframes pulse { 0%,100%{opacity:.25; transform:scale(.85)} 50%{opacity:1; transform:scale(1)} }
 
   @media (prefers-reduced-motion: reduce) { .pulse { animation:none; } }
+.when a.venue{color:inherit;text-decoration:underline;text-decoration-color:rgba(244,241,234,.25);text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -161,7 +162,18 @@
     var headline = opp ? 'vs <em>' + esc(opp) + '</em>' : 'Who’s <em>in?</em>';
     var venue = (m && (m.venue || '').trim()) || (t.home_ground || '').trim();
     var when = m ? fmtKickoff(m.kickoff_at) : '';
-    var whenLine = [when, venue ? esc(venue) : ''].filter(Boolean).join(' · ');
+    var venueHTML = '';
+    if (venue) {
+      var mapsURL = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(venue);
+      venueHTML = '<a class="venue" href="' + mapsURL + '" target="_blank" rel="noopener">' + esc(venue) + ' ↗</a>';
+    }
+    var arriveMin = Number(t.arrival_minutes) || 0;
+    var arriveHTML = '';
+    if (m && arriveMin > 0) {
+      var arriveAt = new Date(new Date(m.kickoff_at).getTime() - arriveMin * 60000);
+      arriveHTML = 'arrive ' + arriveAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+    var whenLine = [when, venueHTML, arriveHTML].filter(Boolean).join(' · ');
 
     var fee = feeLabel(t.pitch_fee_per_player);
     var pay = (t.payment_link || '').trim();
